@@ -36,7 +36,8 @@ export default function RAGPage() {
   const [answer, setAnswer] = useState("");
   const [displayedAnswer, setDisplayedAnswer] = useState("");
   const [notice, setNotice] = useState("");
-  const [mode, setMode] = useState<"hybrid" | "keyword">("keyword");
+  // Null until the API reports which retrieval mode is active.
+  const [mode, setMode] = useState<"hybrid" | "keyword" | null>(null);
   const [docs, setDocs] = useState<Doc[]>([]);
   const [totalChunks, setTotalChunks] = useState(0);
 
@@ -113,7 +114,7 @@ export default function RAGPage() {
               <span className="w-1.5 h-1.5 bg-emerald-400 rounded-full" />
               Corpus loaded
             </span>
-            <span className="hidden md:block">{docs.length} documents · {mode === "hybrid" ? "hybrid retrieval (vector + TF-IDF)" : "keyword retrieval (TF-IDF)"}</span>
+            <span className="hidden md:block">{docs.length} documents</span>
           </div>
         </div>
       </header>
@@ -163,6 +164,14 @@ export default function RAGPage() {
                   }
                 </button>
               </form>
+
+              {mode && (
+                <p className="text-xs text-gray-500 mt-2">
+                  {mode === "hybrid"
+                    ? "Retrieval: hybrid (keyword + vector search)"
+                    : "Retrieval: keyword only (vector search off: no embeddings key, or the embeddings call failed)"}
+                </p>
+              )}
 
               {/* Suggestions */}
               <div className="flex flex-wrap gap-2 mt-3">

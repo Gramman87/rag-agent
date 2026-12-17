@@ -207,17 +207,25 @@ export async function generateAnswer(query: string, chunks: Chunk[]): Promise<st
 
   const client = new Anthropic({ apiKey });
   const response = await client.messages.create({
-    model: "claude-haiku-4-5-20251001",
-    max_tokens: 600,
+    model: "claude-haiku-5-5",
+    // Haiku 5.5 thinks by default and thinking counts toward max_tokens, so the cap leaves room
+    // for it on top of a short answer. Low effort keeps thinking brief for a lookup like this.
+    max_tokens: 2000,
+    output_config: { effort: "low" },
     system: SYSTEM_PROMPT,
     messages: [
       { role: "user", content: `Question: ${query}\n\nRetrieved context:\n${context}` },
     ],
   });
 
-  return response.content
+  // A safety refusal, or a cap hit before any answer, leaves no usable text. Throwing lets the
+  // route show the retrieved passages with a notice instead of an empty answer.
+  if (response.stop_reason === "refusal") throw new Error("Claude declined to answer");
+  const answer = response.content
     .filter((b): b is Anthropic.TextBlock => b.type === "text")
     .map((b) => b.text)
     .join("\n")
     .trim();
+  if (!answer) throw new Error(`No answer text (stop_reason=${response.stop_reason})`);
+  return answer;
 }

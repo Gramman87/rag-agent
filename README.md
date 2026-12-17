@@ -23,6 +23,8 @@ flowchart LR
 - **Fusion:** reciprocal rank fusion merges the two lists by position, so their scores never need a common scale.
 - **Fallbacks:** without `VOYAGE_API_KEY`, or if Voyage fails, retrieval uses keywords only and the page says so. If Claude is unavailable, the page still shows the passages it found.
 
+**The live demo runs keyword-only retrieval.** It has no `VOYAGE_API_KEY` set, so vector search is off there, and the page shows "Retrieval: keyword only". Hybrid retrieval runs when `VOYAGE_API_KEY` is set.
+
 ## Measuring retrieval
 
 `npm run eval` scores retrieval against 16 hand-written questions in [`evals/cases.ts`](evals/cases.ts). Half reuse the documents' wording. The other half are paraphrases that deliberately avoid it, so they are a stress test, not a typical mix of questions.
@@ -52,6 +54,6 @@ Both keys are optional. See the fallbacks above for what changes without them.
 npm test
 ```
 
-Tests cover chunking, keyword ranking, rank fusion, the similarity floor, the fallbacks, and the Voyage request format. They use a fake embedder, so they make no API calls and cost nothing. CI also runs lint, type checks, the keyword eval, and a production build.
+Tests cover chunking, keyword ranking, rank fusion, the similarity floor, the fallbacks, the Voyage request format, and how the Claude reply is read. They use a fake embedder and a stubbed network, so they make no API calls and cost nothing. CI also runs lint, type checks, the keyword eval, and a production build.
 
 Everything in the documents is made up.
